@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python 考试题库</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: #f0f2f5;
+            color: #2c3e50;
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            padding: 40px 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 6px;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 0.95em;
+            opacity: 0.8;
+            color: #a8b2d1;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 题型导航 */
+        .type-nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 130px;
+            z-index: 90;
+        }
+
+        .type-nav button {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            background: #fff;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #475569;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .type-nav button:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .type-nav button.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: #fff;
+        }
+
+        .type-nav button .count {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 1px 8px;
+            font-size: 0.8em;
+            margin-left: 4px;
+        }
+
+        .type-nav button.active .count {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            background: #fff;
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .progress-bar .bar {
+            flex: 1;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar .bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #6366f1);
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        .progress-bar .text {
+            font-size: 0.9em;
+            color: #64748b;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* 题目卡片 */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .question-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 28px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid transparent;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+
+        .question-card.correct {
+            border-left-color: #22c55e;
+        }
+
+        .question-card.wrong {
+            border-left-color: #ef4444;
+        }
+
+        .question-card.revealed {
+            border-left-color: #3b82f6;
+        }
+
+        .q-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .q-number {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9em;
+            flex-shrink: 0;
+        }
+
+        .q-title {
+            font-size: 1.08em;
+            font-weight: 600;
+            color: #1e293b;
+            line-height: 1.6;
+            flex: 1;
+        }
+
+        .q-type-badge {
+            display: inline-block;
+            font-size: 0.75em;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-left: 8px;
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .q-type-badge.tf {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .q-type-badge.fill {
+            background: #ede9fe;
+            color: #7c3aed;
+        }
+
+        .q-type-badge.code {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        /* 选项 */
+        .options {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .option {
+            padding: 12px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95em;
+            position: relative;
+        }
+
+        .option:hover {
+            border-color: #93c5fd;
+            background: #f8fafc;
+        }
+
+        .option.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            font-weight: 500;
+        }
+
+        .option.correct-answer {
+            border-color: #22c55e !important;
+            background: #f0fdf4 !important;
+        }
+
+        .option.wrong-answer {
+            border-color: #ef4444 !important;
+            background: #fef2f2 !important;
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85em;
+            color: #64748b;
+            flex-shrink: 0;
+        }
+
+        .option.correct-answer .option-letter {
+            background: #22c55e;
+            color: #fff;
+        }
+
+        .option.wrong-answer .option-letter {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* 判断题 */
+        .tf-options {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .tf-option {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tf-option:hover {
+            border-color: #93c5fd;
+            background: #f8fafc;
+        }
+
+        .tf-option.selected {
+            border-color: #3b82f6 !important;
+            background: #eff6ff !important;
+        }
+
+        .tf-option.tf-correct {
+            border-color: #22c55e !important;
+            background: #f0fdf4 !important;
+            color: #166534;
+        }
+
+        .tf-option.tf-wrong {
+            border-color: #ef4444 !important;
+            background: #fef2f2 !important;
+            color: #991b1b;
+        }
+
+        /* 按钮 */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: #3b82f6;
+            border: 2px solid #3b82f6;
+        }
+
+        .btn-outline:hover {
+            background: #eff6ff;
+        }
+
+        .btn-reset {
+            background: #f1f5f9;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-reset:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.82em;
+            border-radius: 8px;
+        }
+
+        /* 答案解析区 */
+        .explanation {
+            display: none;
+            margin-top: 16px;
+            padding: 18px 20px;
+            background: #f0f9ff;
+            border-radius: 12px;
+            border: 1px solid #bae6fd;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .explanation .exp-title {
+            font-weight: 700;
+            color: #0369a1;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .explanation .exp-answer {
+            display: inline-block;
+            background: #22c55e;
+            color: #fff;
+            padding: 3px 14px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+        }
+
+        .explanation .exp-detail {
+            color: #334155;
+            font-size: 0.93em;
+            line-height: 1.8;
+        }
+
+        /* 代码块 */
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 16px 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+            font-size: 0.88em;
+            line-height: 1.7;
+            margin: 10px 0;
+        }
+
+        code {
+            font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+            font-size: 0.9em;
+        }
+
+        .inline-code {
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 5px;
+            color: #e11d48;
+            font-size: 0.9em;
+        }
+
+        /* 填空输入 */
+        .fill-blank {
+            display: inline-block;
+            padding: 6px 14px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            min-width: 100px;
+            text-align: center;
+            margin: 0 4px;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 0.92em;
+            color: #6366f1;
+            background: #fafbff;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .fill-blank:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+
+        .fill-blank.correct {
+            border-color: #22c55e !important;
+            background: #f0fdf4 !important;
+            color: #166534 !important;
+        }
+
+        .fill-blank.wrong {
+            border-color: #ef4444 !important;
+            background: #fef2f2 !important;
+            color: #991b1b !important;
+        }
+
+        /* 搜索 */
+        .search-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 14px 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95em;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: #3b82f6;
+        }
+
+        /* 底部统计 */
+        .stats {
+            padding: 30px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.85em;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .header { padding: 28px 16px; }
+            .header h1 { font-size: 1.6em; }
+            .container { padding: 12px; }
+            .question-card { padding: 20px 16px; }
+            .type-nav { top: 110px; padding: 10px; gap: 6px; }
+            .type-nav button { padding: 10px 12px; font-size: 0.85em; }
+            .btn-row { flex-direction: column; }
+            .btn { justify-content: center; }
+        }
+
+        .filtered-out { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🐍 Python 考试题库</h1>
+        <p>按题型分类 · 答案详解 · 交互练习</p>
+    </div>
+
+    <div class="container">
+        <!-- 搜索 -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍  搜索题目关键字..." oninput="filterQuestions()">
+        </div>
+
+        <!-- 进度 -->
+        <div class="progress-bar">
+            <div class="bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+            <div class="text" id="progressText">0 / 34 已完成</div>
+        </div>
+
+        <!-- 题型导航 -->
+        <div class="type-nav" id="typeNav">
+            <button class="active" onclick="switchSection('choice')">
+                选择题<span class="count">6</span>
+            </button>
+            <button onclick="switchSection('tf')">
+                判断题<span class="count">10</span>
+            </button>
+            <button onclick="switchSection('fill')">
+                填空题<span class="count">6</span>
+            </button>
+            <button onclick="switchSection('code')">
+                程序完成题<span class="count">2</span>
+            </button>
+        </div>
+
+        <!-- ============ 选择题 ============ -->
+        <div class="section active" id="section-choice">
+            <!-- 第5题 -->
+            <div class="question-card" data-keyword="列表 不能改变 lst pop append 索引" data-type="choice" id="q-choice-5">
+                <div class="q-header">
+                    <span class="q-number">5</span>
+                    <span class="q-title">lst=[1,2,4,7,9]，下列哪个操作<span style="color:#ef4444">不能</span>改变列表lst的值？<span class="q-type-badge">选择题</span></span>
+                </div>
+                <div class="options" onclick="selectOption(event, 'choice-5')">
+                    <div class="option" data-value="A">A. lst.pop()</div>
+                    <div class="option" data-value="B">B. lst.append(10)</div>
+                    <div class="option" data-value="C">C. lst[0]=1</div>
+                    <div class="option" data-value="D">D. lst[-1]=10</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealAnswer('choice-5', 'C')">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetQuestion('choice-5')">重做</button>
+                </div>
+                <div class="explanation" id="exp-choice-5">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">C</span>
+                    <div class="exp-detail">
+                        <strong>A</strong>：pop()方法删除列表最后一个元素9，列表变为[1,2,4,7]——改变了。<br>
+                        <strong>B</strong>：append(10)在末尾添加10，列表变为[1,2,4,7,9,10]——改变了。<br>
+                        <strong>C</strong>：lst[0]=1 将索引0赋值为1，但该位置原本就是1，赋值后列表内容不变。<br>
+                        <strong>D</strong>：lst[-1]=10 将最后一个元素9改为10，列表变为[1,2,4,7,10]——改变了。<br>
+                        <br>注意：虽然C也执行了赋值语句，但值相同，列表内容实际未变。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第6题 -->
+            <div class="question-card" data-keyword="函数 默认参数 局部变量 全局变量 b的值" data-type="choice" id="q-choice-6">
+                <div class="q-header">
+                    <span class="q-number">6</span>
+                    <span class="q-title">执行下列代码，f函数执行完后b的值是？<span class="q-type-badge">选择题</span></span>
+                </div>
+                <pre>def f(a, b=1):
+    b = b + a
+    print(b)
+    return b
+
+a = 1; b = 2
+f(a)</pre>
+                <div class="options" onclick="selectOption(event, 'choice-6')">
+                    <div class="option" data-value="A">A. 1</div>
+                    <div class="option" data-value="B">B. 2</div>
+                    <div class="option" data-value="C">C. 3</div>
+                    <div class="option" data-value="D">D. 报错</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealAnswer('choice-6', 'B')">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetQuestion('choice-6')">重做</button>
+                </div>
+                <div class="explanation" id="exp-choice-6">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">B（2）</span>
+                    <div class="exp-detail">
+                        函数调用 <code class="inline-code">f(a)</code> 即 <code class="inline-code">f(1)</code>，使用默认参数 b=1。<br>
+                        函数内部：b = 1 + 1 = 2，打印2并返回2。<br>
+                        <strong>关键点</strong>：函数内的 b 是<strong>局部变量</strong>，函数外定义的全局变量 b=2 <strong>不受影响</strong>。<br>
+                        所以函数执行完后，打印<code class="inline-code">b</code>的值仍然是 2。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第7题 -->
+            <div class="question-card" data-keyword="字典 键 不可哈希 get方法 KeyError" data-type="choice" id="q-choice-7">
+                <div class="q-header">
+                    <span class="q-number">7</span>
+                    <span class="q-title">关于字典，执行下列语句<strong>不会产生错误</strong>的是？<span class="q-type-badge">选择题</span></span>
+                </div>
+                <div class="options" onclick="selectOption(event, 'choice-7')">
+                    <div class="option" data-value="A">A. d={[1,2]:2}</div>
+                    <div class="option" data-value="B">B. d={'辽宁':'沈阳'}; print(d[1])</div>
+                    <div class="option" data-value="C">C. d={'辽宁':'沈阳','吉林':'长春'}; print(d.get('黑龙江','未指定'))</div>
+                    <div class="option" data-value="D">D. d={'辽宁':'沈阳','吉林':'长春'}; print(d[1])</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealAnswer('choice-7', 'C')">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetQuestion('choice-7')">重做</button>
+                </div>
+                <div class="explanation" id="exp-choice-7">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">C</span>
+                    <div class="exp-detail">
+                        <strong>A</strong>：列表 <code class="inline-code">[1,2]</code> 是可变的、不可哈希类型，<strong>不能作为字典的键</strong>，会报 TypeError。<br>
+                        <strong>B</strong>：字典中没有键 <code class="inline-code">1</code>，会报 KeyError。<br>
+                        <strong>C</strong>：<code class="inline-code">d.get('黑龙江','未指定')</code> 使用 get 方法，键'黑龙江'不存在时返回默认值'未指定'，<strong>不会报错</strong>。<br>
+                        <strong>D</strong>：同B，键1不存在，会报 KeyError。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第8题 -->
+            <div class="question-card" data-keyword="集合 set 无序 唯一 空集合 交并差" data-type="choice" id="q-choice-8">
+                <div class="q-header">
+                    <span class="q-number">8</span>
+                    <span class="q-title">关于Python集合，以下描述<strong>不正确</strong>的是？<span class="q-type-badge">选择题</span></span>
+                </div>
+                <div class="options" onclick="selectOption(event, 'choice-8')">
+                    <div class="option" data-value="A">A. 集合中的元素是唯一的</div>
+                    <div class="option" data-value="B">B. 集合是无序的</div>
+                    <div class="option" data-value="C">C. 可以使用 {} 创建空集合</div>
+                    <div class="option" data-value="D">D. 集合可以执行交、并、差等运算</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealAnswer('choice-8', 'C')">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetQuestion('choice-8')">重做</button>
+                </div>
+                <div class="explanation" id="exp-choice-8">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">C</span>
+                    <div class="exp-detail">
+                        <strong>A</strong>：正确，集合元素互不相同，自动去重。<br>
+                        <strong>B</strong>：正确，集合中的元素没有固定顺序。<br>
+                        <strong>C</strong>：<strong>错误</strong>——<code class="inline-code">{}</code> 创建的是<strong>空字典</strong>，不是空集合。创建空集合应使用 <code class="inline-code">set()</code>。<br>
+                        <strong>D</strong>：正确，集合支持 <code class="inline-code">&</code>（交）、<code class="inline-code">|</code>（并）、<code class="inline-code">-</code>（差）等运算。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第12题 -->
+            <div class="question-card" data-keyword="global 全局变量 函数 作用域" data-type="choice" id="q-choice-12">
+                <div class="q-header">
+                    <span class="q-number">12</span>
+                    <span class="q-title">以下代码的输出结果是？<span class="q-type-badge">选择题</span></span>
+                </div>
+                <pre>a = 10
+def func():
+    global a
+    a = 20
+    print(a, end=' ')
+func()
+print(a)</pre>
+                <div class="options" onclick="selectOption(event, 'choice-12')">
+                    <div class="option" data-value="A">A. 20 20</div>
+                    <div class="option" data-value="B">B. 10 20</div>
+                    <div class="option" data-value="C">C. 20 10</div>
+                    <div class="option" data-value="D">D. 10 10</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealAnswer('choice-12', 'A')">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetQuestion('choice-12')">重做</button>
+                </div>
+                <div class="explanation" id="exp-choice-12">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">A（20 20）</span>
+                    <div class="exp-detail">
+                        <code class="inline-code">global a</code> 声明 a 为全局变量，函数内 <code class="inline-code">a = 20</code> 直接修改全局变量 a 的值。<br>
+                        func() 内打印 20（end=' ' 使得后面打印不换行，加空格），函数外再打印 a 的值也是 20。<br>
+                        因此输出为 <strong>20 20</strong>。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第13题 -->
+            <div class="question-card" data-keyword="切片 slice 列表 索引 左闭右开" data-type="choice" id="q-choice-13">
+                <div class="q-header">
+                    <span class="q-number">13</span>
+                    <span class="q-title">以下代码的输出结果是？<span class="q-type-badge">选择题</span></span>
+                </div>
+                <pre>lst = [1, 2, 3, 4, 5]
+print(lst[1:4])</pre>
+                <div class="options" onclick="selectOption(event, 'choice-13')">
+                    <div class="option" data-value="A">A. [1, 2, 3]</div>
+                    <div class="option" data-value="B">B. [2, 3, 4]</div>
+                    <div class="option" data-value="C">C. [1, 2, 3, 4]</div>
+                    <div class="option" data-value="D">D. [2, 3, 4, 5]</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealAnswer('choice-13', 'B')">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetQuestion('choice-13')">重做</button>
+                </div>
+                <div class="explanation" id="exp-choice-13">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">B（[2, 3, 4]）</span>
+                    <div class="exp-detail">
+                        Python 切片语法 <code class="inline-code">lst[1:4]</code> 遵循<strong>左闭右开</strong>原则：<br>
+                        从索引1（第2个元素，值为2）开始，到索引4（第5个元素，值为5）结束，<strong>不包含索引4</strong>。<br>
+                        因此取索引 1、2、3 的元素：[2, 3, 4]。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ 判断题 ============ -->
+        <div class="section" id="section-tf">
+            <div class="question-card" data-keyword="Python 解释型语言" data-type="tf" id="q-tf-1">
+                <div class="q-header">
+                    <span class="q-number">1</span>
+                    <span class="q-title">Python 是解释型语言。<span class="q-type-badge tf">判断题</span></span>
+                </div>
+                <div class="tf-options">
+                    <div class="tf-option" data-value="true" onclick="selectTF(event, 'tf-1', 'true')">✓ 正确</div>
+                    <div class="tf-option" data-value="false" onclick="selectTF(event, 'tf-1', 'false')">✗ 错误</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealTF('tf-1', true)">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetTF('tf-1')">重做</button>
+                </div>
+                <div class="explanation" id="exp-tf-1">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">正确 ✓</span>
+                    <div class="exp-detail">
+                        Python 属于解释型语言，源代码逐行翻译为字节码后由 Python 虚拟机执行，不需要像 C/C++ 那样提前编译为机器码。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="变量 类型声明 动态类型" data-type="tf" id="q-tf-2">
+                <div class="q-header">
+                    <span class="q-number">2</span>
+                    <span class="q-title">Python 中变量必须先声明类型才能使用。<span class="q-type-badge tf">判断题</span></span>
+                </div>
+                <div class="tf-options">
+                    <div class="tf-option" data-value="true" onclick="selectTF(event, 'tf-2', 'true')">✓ 正确</div>
+                    <div class="tf-option" data-value="false" onclick="selectTF(event, 'tf-2', 'false')">✗ 错误</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealTF('tf-2', false)">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetTF('tf-2')">重做</button>
+                </div>
+                <div class="explanation" id="exp-tf-2">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">错误 ✗</span>
+                    <div class="exp-detail">
+                        Python 是<strong>动态类型语言</strong>，变量不需要声明类型，直接赋值即可使用，类型由值自动决定。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="列表 元组 有序序列" data-type="tf" id="q-tf-3">
+                <div class="q-header">
+                    <span class="q-number">3</span>
+                    <span class="q-title">列表和元组都是有序序列。<span class="q-type-badge tf">判断题</span></span>
+                </div>
+                <div class="tf-options">
+                    <div class="tf-option" data-value="true" onclick="selectTF(event, 'tf-3', 'true')">✓ 正确</div>
+                    <div class="tf-option" data-value="false" onclick="selectTF(event, 'tf-3', 'false')">✗ 错误</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealTF('tf-3', true)">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetTF('tf-3')">重做</button>
+                </div>
+                <div class="explanation" id="exp-tf-3">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">正确 ✓</span>
+                    <div class="exp-detail">
+                        列表和元组都保持元素的插入顺序，支持索引访问，属于有序序列。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="字典 键 不可变 哈希" data-type="tf" id="q-tf-4">
+                <div class="q-header">
+                    <span class="q-number">4</span>
+                    <span class="q-title">字典的键必须是不可变类型。<span class="q-type-badge tf">判断题</span></span>
+                </div>
+                <div class="tf-options">
+                    <div class="tf-option" data-value="true" onclick="selectTF(event, 'tf-4', 'true')">✓ 正确</div>
+                    <div class="tf-option" data-value="false" onclick="selectTF(event, 'tf-4', 'false')">✗ 错误</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealTF('tf-4', true)">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetTF('tf-4')">重做</button>
+                </div>
+                <div class="explanation" id="exp-tf-4">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">正确 ✓</span>
+                    <div class="exp-detail">
+                        字典通过键的哈希值来快速查找，因此键必须是<strong>可哈希的不可变类型</strong>（如字符串、数字、元组）。列表、字典等可变类型不能作为键。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="函数 返回多个值 元组" data-type="tf" id="q-tf-5">
+                <div class="q-header">
+                    <span class="q-number">5</span>
+                    <span class="q-title">Python 中的函数可以返回多个值。<span class="q-type-badge tf">判断题</span></span>
+                </div>
+                <div class="tf-options">
+                    <div class="tf-option" data-value="true" onclick="selectTF(event, 'tf-5', 'true')">✓ 正确</div>
+                    <div class="tf-option" data-value="false" onclick="selectTF(event, 'tf-5', 'false')">✗ 错误</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealTF('tf-5', true)">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetTF('tf-5')">重做</button>
+                </div>
+                <div class="explanation" id="exp-tf-5">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">正确 ✓</span>
+                    <div class="exp-detail">
+                        使用 <code class="inline-code">return a, b, c</code> 时，Python 实际是将多个值打包为一个<strong>元组</strong>返回，本质上还是返回一个值（元组），但效果上相当于返回了多个值。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="del 删除 列表元素" data-type="tf" id="q-tf-6">
+                <div class="q-header">
+                    <span class="q-number">6</span>
+                    <span class="q-title">可以使用 del 删除列表中的元素。<span class="q-type-badge tf">判断题</span></span>
+                </div>
+                <div class="tf-options">
+                    <div class="tf-option" data-value="true" onclick="selectTF(event, 'tf-6', 'true')">✓ 正确</div>
+                    <div class="tf-option" data-value="false" onclick="selectTF(event, 'tf-6', 'false')">✗ 错误</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealTF('tf-6', true)">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetTF('tf-6')">重做</button>
+                </div>
+                <div class="explanation" id="exp-tf-6">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">正确 ✓</span>
+                    <div class="exp-detail">
+                        使用 <code class="inline-code">del lst[索引]</code> 或 <code class="inline-code">del lst[起始:结束]</code> 可以按索引或切片删除列表中的元素。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="假值 False 0 空字符串 空列表 None" data-type="tf" id="q-tf-7">
+                <div class="q-header">
+                    <span class="q-number">7</span>
+                    <span class="q-title">Python 中 0、空字符串''、空列表[]、None 都被视为 False。<span class="q-type-badge tf">判断题</span></span>
+                </div>
+                <div class="tf-options">
+                    <div class="tf-option" data-value="true" onclick="selectTF(event, 'tf-7', 'true')">✓ 正确</div>
+                    <div class="tf-option" data-value="false" onclick="selectTF(event, 'tf-7', 'false')">✗ 错误</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealTF('tf-7', true)">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetTF('tf-7')">重做</button>
+                </div>
+                <div class="explanation" id="exp-tf-7">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">正确 ✓</span>
+                    <div class="exp-detail">
+                        Python 中以下值在布尔上下文中被视为 False：<code class="inline-code">False</code>、<code class="inline-code">None</code>、<code class="inline-code">0</code>、<code class="inline-code">0.0</code>、<code class="inline-code">''</code>（空字符串）、<code class="inline-code">[]</code>（空列表）、<code class="inline-code">{}</code>（空字典）、<code class="inline-code">()</code>（空元组）、<code class="inline-code">set()</code>（空集合）。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="break 跳出循环 循环控制" data-type="tf" id="q-tf-8">
+                <div class="q-header">
+                    <span class="q-number">8</span>
+                    <span class="q-title">break 语句用于跳出当前循环。<span class="q-type-badge tf">判断题</span></span>
+                </div>
+                <div class="tf-options">
+                    <div class="tf-option" data-value="true" onclick="selectTF(event, 'tf-8', 'true')">✓ 正确</div>
+                    <div class="tf-option" data-value="false" onclick="selectTF(event, 'tf-8', 'false')">✗ 错误</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealTF('tf-8', true)">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetTF('tf-8')">重做</button>
+                </div>
+                <div class="explanation" id="exp-tf-8">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">正确 ✓</span>
+                    <div class="exp-detail">
+                        <code class="inline-code">break</code> 语句立即终止当前所在的最内层循环，程序继续执行循环之后的代码。与之对应，<code class="inline-code">continue</code> 跳过当前迭代的剩余部分，进入下一次循环。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="文件名 .py 扩展名" data-type="tf" id="q-tf-9">
+                <div class="q-header">
+                    <span class="q-number">9</span>
+                    <span class="q-title">Python 文件名必须以 .py 结尾。<span class="q-type-badge tf">判断题</span></span>
+                </div>
+                <div class="tf-options">
+                    <div class="tf-option" data-value="true" onclick="selectTF(event, 'tf-9', 'true')">✓ 正确</div>
+                    <div class="tf-option" data-value="false" onclick="selectTF(event, 'tf-9', 'false')">✗ 错误</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealTF('tf-9', false)">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetTF('tf-9')">重做</button>
+                </div>
+                <div class="explanation" id="exp-tf-9">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">错误 ✗</span>
+                    <div class="exp-detail">
+                        虽然 <code class="inline-code">.py</code> 是最常见的 Python 文件扩展名，但不是强制的。还有 <code class="inline-code">.pyw</code>（无控制台窗口的 GUI 脚本）、<code class="inline-code">.pyc</code>（编译字节码）等。Python 解释器可以执行任意扩展名的文本文件。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="集合 索引 无序 不支持" data-type="tf" id="q-tf-10">
+                <div class="q-header">
+                    <span class="q-number">10</span>
+                    <span class="q-title">集合支持索引操作。<span class="q-type-badge tf">判断题</span></span>
+                </div>
+                <div class="tf-options">
+                    <div class="tf-option" data-value="true" onclick="selectTF(event, 'tf-10', 'true')">✓ 正确</div>
+                    <div class="tf-option" data-value="false" onclick="selectTF(event, 'tf-10', 'false')">✗ 错误</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="revealTF('tf-10', false)">查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetTF('tf-10')">重做</button>
+                </div>
+                <div class="explanation" id="exp-tf-10">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">错误 ✗</span>
+                    <div class="exp-detail">
+                        集合（set）是无序的数据结构，<strong>不支持索引和切片操作</strong>。尝试 <code class="inline-code">s[0]</code> 会报 TypeError。如需按位置访问，应使用列表或元组。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ 填空题（选择填空） ============ -->
+        <div class="section" id="section-fill">
+            <!-- 填空题第1题 -->
+            <div class="question-card" data-keyword="填空 列表 索引 负数索引" data-type="fill" id="q-fill-1">
+                <div class="q-header">
+                    <span class="q-number">1</span>
+                    <span class="q-title">列表 lst=[10,20,30,40,50]：<br>lst[0] 的值为 <span class="fill-blank" contenteditable="true" id="blank-1-1"></span>；<br>lst[-1] 的值为 <span class="fill-blank" contenteditable="true" id="blank-1-2"></span>；<br>lst[1:3] 的值为 <span class="fill-blank" contenteditable="true" id="blank-1-3"></span><span class="q-type-badge fill">填空题</span></span>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="checkFillAnswer('fill-1', { 'blank-1-1': '10', 'blank-1-2': '50', 'blank-1-3': '[20,30]' })">提交并查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetFill('fill-1', ['blank-1-1','blank-1-2','blank-1-3'])">重做</button>
+                </div>
+                <div class="explanation" id="exp-fill-1">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">10, 50, [20,30]</span>
+                    <div class="exp-detail">
+                        索引 0 是第一个元素 10；<br>
+                        负数索引 -1 表示最后一个元素 50；<br>
+                        切片 [1:3] 取索引 1 到 2（不含3），即 [20,30]。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 填空题第2题 -->
+            <div class="question-card" data-keyword="填空 字典 键值对 get" data-type="fill" id="q-fill-2">
+                <div class="q-header">
+                    <span class="q-number">2</span>
+                    <span class="q-title">字典 d={'name':'Tom','age':20}：<br>d['name'] 的值为 <span class="fill-blank" contenteditable="true" id="blank-2-1"></span>；<br>d.get('gender','男') 的值为 <span class="fill-blank" contenteditable="true" id="blank-2-2"></span>；<br>len(d) 的值为 <span class="fill-blank" contenteditable="true" id="blank-2-3"></span><span class="q-type-badge fill">填空题</span></span>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="checkFillAnswer('fill-2', { 'blank-2-1': 'Tom', 'blank-2-2': '男', 'blank-2-3': '2' })">提交并查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetFill('fill-2', ['blank-2-1','blank-2-2','blank-2-3'])">重做</button>
+                </div>
+                <div class="explanation" id="exp-fill-2">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">Tom, 男, 2</span>
+                    <div class="exp-detail">
+                        d['name'] 直接取值得到 'Tom'；<br>
+                        get('gender','男') 键'gender'不存在，返回默认值'男'；<br>
+                        len(d) 返回字典中键值对的数量，共2对。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="填空 字符串 切片 步长" data-type="fill" id="q-fill-3">
+                <div class="q-header">
+                    <span class="q-number">3</span>
+                    <span class="q-title">字符串 s='Python编程'：<br>s[0:6] 的值为 <span class="fill-blank" contenteditable="true" id="blank-3-1"></span>；<br>s[::-1] 的值为 <span class="fill-blank" contenteditable="true" id="blank-3-2"></span><span class="q-type-badge fill">填空题</span></span>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="checkFillAnswer('fill-3', { 'blank-3-1': 'Python', 'blank-3-2': '程编nohtyP' })">提交并查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetFill('fill-3', ['blank-3-1','blank-3-2'])">重做</button>
+                </div>
+                <div class="explanation" id="exp-fill-3">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">Python, 程编nohtyP</span>
+                    <div class="exp-detail">
+                        s[0:6] 截取索引0到5（共6个字符），即 'Python'；<br>
+                        s[::-1] 步长为-1，实现字符串反转，得到 '程编nohtyP'。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="填空 range 列表推导式 for循环" data-type="fill" id="q-fill-4">
+                <div class="q-header">
+                    <span class="q-number">4</span>
+                    <span class="q-title">请补全代码，生成包含1到10的平方的列表：<br><code>[x**2 for x in range(<span class="fill-blank" contenteditable="true" id="blank-4-1"></span>, <span class="fill-blank" contenteditable="true" id="blank-4-2"></span>)]</code><span class="q-type-badge fill">填空题</span></span>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="checkFillAnswer('fill-4', { 'blank-4-1': '1', 'blank-4-2': '11' })">提交并查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetFill('fill-4', ['blank-4-1','blank-4-2'])">重做</button>
+                </div>
+                <div class="explanation" id="exp-fill-4">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">1, 11</span>
+                    <div class="exp-detail">
+                        range(1, 11) 生成 1~10 的整数序列（左闭右开，不包含11）。<br>
+                        列表推导式 <code class="inline-code">[x**2 for x in range(1, 11)]</code> 生成 [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]。
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="填空 条件判断 if else 三元表达式" data-type="fill" id="q-fill-5">
+                <div class="q-header">
+                    <span class="q-number">5</span>
+                    <span class="q-title">请补全代码，判断数字奇偶性：<br><code>result = '偶数' <span class="fill-blank" contenteditable="true" id="blank-5-1"></span> num % 2 == 0 <span class="fill-blank" contenteditable="true" id="blank-5-2"></span> '奇数'</code><span class="q-type-badge fill">填空题</span></span>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="checkFillAnswer('fill-5', { 'blank-5-1': 'if', 'blank-5-2': 'else' })">提交并查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetFill('fill-5', ['blank-5-1','blank-5-2'])">重做</button>
+                </div>
+                <div class="explanation" id="exp-fill-5">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">if, else</span>
+                    <div class="exp-detail">
+                        Python 三元表达式语法：<code class="inline-code">值1 if 条件 else 值2</code>。<br>
+                        完整代码：<code class="inline-code">result = '偶数' if num % 2 == 0 else '奇数'</code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" data-keyword="填空 lambda 匿名函数 排序" data-type="fill" id="q-fill-6">
+                <div class="q-header">
+                    <span class="q-number">6</span>
+                    <span class="q-title">请补全代码，按元组第二个元素排序：<br><code>data = [(1,3), (2,2), (3,1)]</code><br><code>sorted(data, key=<span class="fill-blank" contenteditable="true" id="blank-6-1"></span> x: x[<span class="fill-blank" contenteditable="true" id="blank-6-2"></span>])</code><span class="q-type-badge fill">填空题</span></span>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="checkFillAnswer('fill-6', { 'blank-6-1': 'lambda', 'blank-6-2': '1' })">提交并查看答案</button>
+                    <button class="btn btn-outline btn-small" onclick="resetFill('fill-6', ['blank-6-1','blank-6-2'])">重做</button>
+                </div>
+                <div class="explanation" id="exp-fill-6">
+                    <div class="exp-title">正确答案</div>
+                    <span class="exp-answer">lambda, 1</span>
+                    <div class="exp-detail">
+                        使用 lambda 匿名函数定义排序规则：<code class="inline-code">lambda x: x[1]</code> 表示按每个元组的索引1（第二个元素）排序。<br>
+                        结果：[(3,1), (2,2), (1,3)]——按第二个元素升序排列。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ 程序完成题 ============ -->
+        <div class="section" id="section-code">
+            <!-- 程序完成题第1题：丑数 -->
+            <div class="question-card" data-keyword="丑数 while循环 取余 整除 只包含质因数2 3 5" data-type="code" id="q-code-1">
+                <div class="q-header">
+                    <span class="q-number">1</span>
+                    <span class="q-title">补全程序：判断一个数是否为"丑数"（只包含质因数 2、3、5 的正整数）<span class="q-type-badge code">程序完成题</span></span>
+                </div>
+                <pre>def is_ugly(num):
+    if num &lt;= 0:
+        return ___________    # ①
+    for factor in [2, 3, 5]:
+        while num % factor == 0:
+            num ___________   # ② (补全整除操作)
+    return ___________        # ③
+
+print(is_ugly(6))   # True
+print(is_ugly(14))  # False</pre>
+                <div class="explanation" id="exp-code-1" style="display:block">
+                    <div class="exp-title">参考答案</div>
+                    <span class="exp-answer">① False &nbsp; ② //= factor 或 /= factor &nbsp; ③ num == 1</span>
+                    <div class="exp-detail">
+                        <strong>解题思路</strong>：丑数是只包含质因数 2、3、5 的正整数。<br>
+                        ① 如果 num≤0，不是正数，返回 False。<br>
+                        ② 用 while 循环反复除以 2、3、5（整除），不断消去这些因子。<br>
+                        ③ 最后如果 num 变为 1，说明所有因子都是 2/3/5，返回 True；否则返回 False。<br><br>
+                        <strong>完整代码</strong>：
+                        <pre>def is_ugly(num):
+    if num &lt;= 0:
+        return False
+    for factor in [2, 3, 5]:
+        while num % factor == 0:
+            num //= factor
+    return num == 1</pre>
+                        <strong>验证</strong>：6 = 2×3 → True；14 = 2×7（含7）→ False。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 程序完成题第2题：列表去重并排序 -->
+            <div class="question-card" data-keyword="列表去重 排序 set sorted 重复元素" data-type="code" id="q-code-2">
+                <div class="q-header">
+                    <span class="q-number">2</span>
+                    <span class="q-title">补全程序：去除列表中的重复元素并按升序排列<span class="q-type-badge code">程序完成题</span></span>
+                </div>
+                <pre>def unique_sorted(lst):
+    # 使用集合去重
+    s = ___________________    # ①
+    # 返回排序后的列表
+    return ________________   # ②
+
+print(unique_sorted([3,1,2,3,1,2]))
+# 期望输出: [1, 2, 3]</pre>
+                <div class="explanation" id="exp-code-2" style="display:block">
+                    <div class="exp-title">参考答案</div>
+                    <span class="exp-answer">① set(lst) &nbsp; ② sorted(s)</span>
+                    <div class="exp-detail">
+                        <strong>解题思路</strong>：集合自动去重，sorted() 函数对可迭代对象排序后返回列表。<br><br>
+                        <strong>完整代码</strong>：
+                        <pre>def unique_sorted(lst):
+    s = set(lst)
+    return sorted(s)</pre>
+                        <strong>执行过程</strong>：[3,1,2,3,1,2] → set → {1,2,3} → sorted → [1,2,3]
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部统计 -->
+        <div class="stats">
+            Python 考试题库 —— 共 4 类题型，24 道题目（含 12 个填空项），覆盖列表、字典、函数、集合、切片等核心考点
+        </div>
+    </div>
+
+    <script>
+        let completedQuestions = new Set();
+        const totalQuestions = 24; // 含6个填空各计为1题
+
+        function updateProgress() {
+            const count = completedQuestions.size;
+            const pct = Math.round((count / totalQuestions) * 100);
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('progressText').textContent = count + ' / ' + totalQuestions + ' 已完成';
+        }
+
+        // 选择题选项点击
+        function selectOption(event, qid) {
+            if (document.getElementById('exp-' + qid).classList.contains('show')) return;
+            const card = event.currentTarget.closest('.question-card');
+            card.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            event.target.closest('.option').classList.add('selected');
+        }
+
+        // 选择题答案揭示
+        function revealAnswer(qid, correctAnswer) {
+            const exp = document.getElementById('exp-' + qid);
+            exp.classList.add('show');
+            const card = document.getElementById('q-' + qid);
+            card.classList.add('revealed');
+
+            const options = card.querySelectorAll('.option');
+            let isCorrect = false;
+            options.forEach(opt => {
+                const val = opt.dataset.value;
+                if (val === correctAnswer) {
+                    opt.classList.add('correct-answer');
+                }
+                if (opt.classList.contains('selected') && val !== correctAnswer) {
+                    opt.classList.add('wrong-answer');
+                }
+                if (opt.classList.contains('selected') && val === correctAnswer) {
+                    isCorrect = true;
+                }
+            });
+
+            if (isCorrect) {
+                card.classList.add('correct');
+                card.classList.remove('wrong');
+            } else if (card.querySelector('.option.selected')) {
+                card.classList.add('wrong');
+                card.classList.remove('correct');
+            }
+
+            completedQuestions.add(qid);
+            updateProgress();
+        }
+
+        function resetQuestion(qid) {
+            const card = document.getElementById('q-' + qid);
+            card.querySelectorAll('.option').forEach(o => {
+                o.classList.remove('selected', 'correct-answer', 'wrong-answer');
+            });
+            card.classList.remove('correct', 'wrong', 'revealed');
+            document.getElementById('exp-' + qid).classList.remove('show');
+            completedQuestions.delete(qid);
+            updateProgress();
+        }
+
+        // 判断题
+        function selectTF(event, qid, value) {
+            if (document.getElementById('exp-' + qid).classList.contains('show')) return;
+            const card = event.currentTarget.closest('.question-card');
+            card.querySelectorAll('.tf-option').forEach(o => o.classList.remove('selected'));
+            event.target.closest('.tf-option').classList.add('selected');
+        }
+
+        function revealTF(qid, isTrue) {
+            const exp = document.getElementById('exp-' + qid);
+            exp.classList.add('show');
+            const card = document.getElementById('q-' + qid);
+            card.classList.add('revealed');
+
+            const opts = card.querySelectorAll('.tf-option');
+            opts.forEach(opt => {
+                if ((opt.dataset.value === 'true' && isTrue) || (opt.dataset.value === 'false' && !isTrue)) {
+                    opt.classList.add('tf-correct');
+                }
+                if (opt.classList.contains('selected') && ((opt.dataset.value === 'true') !== isTrue)) {
+                    opt.classList.add('tf-wrong');
+                }
+            });
+
+            const selected = card.querySelector('.tf-option.selected');
+            if (selected && ((selected.dataset.value === 'true') === isTrue)) {
+                card.classList.add('correct');
+                card.classList.remove('wrong');
+            } else if (selected) {
+                card.classList.add('wrong');
+                card.classList.remove('correct');
+            }
+
+            completedQuestions.add(qid);
+            updateProgress();
+        }
+
+        function resetTF(qid) {
+            const card = document.getElementById('q-' + qid);
+            card.querySelectorAll('.tf-option').forEach(o => {
+                o.classList.remove('selected', 'tf-correct', 'tf-wrong');
+            });
+            card.classList.remove('correct', 'wrong', 'revealed');
+            document.getElementById('exp-' + qid).classList.remove('show');
+            completedQuestions.delete(qid);
+            updateProgress();
+        }
+
+        // 填空题
+        function checkFillAnswer(qid, answers) {
+            const exp = document.getElementById('exp-' + qid);
+            exp.classList.add('show');
+            const card = document.getElementById('q-' + qid);
+            card.classList.add('revealed');
+
+            let allCorrect = true;
+            for (const [blankId, expected] of Object.entries(answers)) {
+                const blank = document.getElementById(blankId);
+                const userAnswer = blank.textContent.trim();
+                if (userAnswer === expected) {
+                    blank.classList.add('correct');
+                    blank.classList.remove('wrong');
+                } else {
+                    blank.classList.add('wrong');
+                    blank.classList.remove('correct');
+                    allCorrect = false;
+                }
+                blank.contentEditable = 'false';
+            }
+
+            if (allCorrect) {
+                card.classList.add('correct');
+                card.classList.remove('wrong');
+            } else {
+                card.classList.add('wrong');
+                card.classList.remove('correct');
+            }
+
+            completedQuestions.add(qid);
+            updateProgress();
+        }
+
+        function resetFill(qid, blankIds) {
+            const card = document.getElementById('q-' + qid);
+            blankIds.forEach(id => {
+                const blank = document.getElementById(id);
+                blank.textContent = '';
+                blank.classList.remove('correct', 'wrong');
+                blank.contentEditable = 'true';
+            });
+            card.classList.remove('correct', 'wrong', 'revealed');
+            document.getElementById('exp-' + qid).classList.remove('show');
+            completedQuestions.delete(qid);
+            updateProgress();
+        }
+
+        // 题型切换
+        function switchSection(type) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('section-' + type).classList.add('active');
+
+            document.querySelectorAll('.type-nav button').forEach(b => b.classList.remove('active'));
+            const btn = document.querySelector(`.type-nav button[onclick*="${type}"]`);
+            if (btn) btn.classList.add('active');
+
+            // 切换后重新过滤
+            filterQuestions();
+        }
+
+        // 搜索过滤
+        function filterQuestions() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+            const activeSection = document.querySelector('.section.active');
+            if (!activeSection) return;
+
+            const cards = activeSection.querySelectorAll('.question-card');
+            cards.forEach(card => {
+                if (!keyword) {
+                    card.classList.remove('filtered-out');
+                    return;
+                }
+                const kw = card.dataset.keyword || '';
+                const text = card.textContent.toLowerCase();
+                if (kw.includes(keyword) || text.includes(keyword)) {
+                    card.classList.remove('filtered-out');
+                } else {
+                    card.classList.add('filtered-out');
+                }
+            });
+        }
+
+        // 初始化：标记程序完成题的答案已显示
+        completedQuestions.add('code-1');
+        completedQuestions.add('code-2');
+        updateProgress();
+    </script>
+</body>
+</html>
